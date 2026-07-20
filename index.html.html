@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Holtzhausen Budget Australia</title>
+<meta name="theme-color" content="#1C2B33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HB Budget">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231C2B33'/%3E%3Ccircle cx='50' cy='50' r='36' fill='none' stroke='%23B98A2E' stroke-width='3'/%3E%3Ctext x='50' y='63' font-family='Georgia,serif' font-size='42' fill='%23F5EFDD' text-anchor='middle'%3E$%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231C2B33'/%3E%3Ccircle cx='50' cy='50' r='36' fill='none' stroke='%23B98A2E' stroke-width='3'/%3E%3Ctext x='50' y='63' font-family='Georgia,serif' font-size='42' fill='%23F5EFDD' text-anchor='middle'%3E$%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Holtzhausen%20Budget%20Australia%22%2C%22short_name%22%3A%22HB%20Budget%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23FBF7EE%22%2C%22theme_color%22%3A%22%231C2B33%22%7D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
+<style>
+  :root{
+    --ink:#1C2B33;
+    --ink-2:#2A3F49;
+    --paper:#FBF7EE;
+    --paper-2:#F3EDDD;
+    --line:#DCD2B6;
+    --gold:#B98A2E;
+    --gold-soft:#E4C77C;
+    --green:#3E6B52;
+    --rust:#B0492E;
+    --slate:#5B6A70;
+    --slate-soft:#8B968F;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--ink);}
+  body{
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    background:var(--paper);
+    position:relative;
+    padding-bottom:48px;
+  }
+  h1,h2,h3,.num-display{font-family:'Fraunces',serif;}
+
+  /* Header */
+  .topbar{
+    background:var(--ink);
+    color:var(--paper);
+    padding:22px 20px 18px;
+    position:sticky; top:0; z-index:20;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px; margin-bottom:2px;
+  }
+  .brand-badge{
+    width:30px;height:30px;border-radius:50%;
+    border:1.5px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif; font-size:17px; color:var(--gold-soft); flex-shrink:0;
+  }
+  .brand-title{
+    font-family:'Fraunces',serif; font-weight:600; font-size:18px; letter-spacing:.2px;
+  }
+  .brand-sub{font-size:11px; color:#9FB0B6; letter-spacing:.08em; text-transform:uppercase; margin-left:40px;}
+
+  .fortnight-nav{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:16px; gap:10px;
+  }
+  .fn-btn{
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18);
+    color:var(--paper); width:36px;height:36px;border-radius:50%;
+    font-size:16px; display:flex;align-items:center;justify-content:center;
+    cursor:pointer; flex-shrink:0; user-select:none;
+  }
+  .fn-btn:active{background:rgba(255,255,255,.2);}
+  .fn-btn[disabled]{opacity:.3; pointer-events:none;}
+  .fn-label{
+    text-align:center; flex:1;
+  }
+  .fn-range{font-family:'Fraunces',serif; font-size:17px; font-weight:600;}
+  .fn-today{font-size:11px; color:var(--gold-soft); margin-top:2px; letter-spacing:.04em;}
+
+  /* Summary */
+  .summary{
+    margin:18px 20px 6px;
+    background:var(--ink-2);
+    border:1px solid rgba(185,138,46,.35);
+    border-radius:14px;
+    padding:16px 18px;
+    color:var(--paper);
+  }
+  .summary-row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:7px 0;
+    border-bottom:1px dashed rgba(255,255,255,.14);
+  }
+  .summary-row:last-child{border-bottom:none;}
+  .summary-label{font-size:12.5px; color:#B9C4C8; letter-spacing:.03em;}
+  .summary-vals{display:flex; gap:16px; font-family:'Fraunces',serif; font-size:15px;}
+  .summary-vals .b{color:#CFD8DA; font-weight:400;}
+  .summary-vals .a{color:var(--gold-soft); font-weight:600;}
+  .summary-balance{
+    margin-top:10px; padding-top:12px; border-top:1px solid rgba(185,138,46,.3);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .summary-balance-label{font-size:12.5px; color:#B9C4C8;letter-spacing:.03em;}
+  .summary-balance-val{font-family:'Fraunces',serif; font-size:22px; font-weight:700;}
+  .pos{color:#7FBE9C;} .neg{color:#E1897A;}
+  .col-heads{
+    display:flex; justify-content:flex-end; gap:16px; font-size:10.5px;
+    color:#8AA; letter-spacing:.08em; text-transform:uppercase; padding:0 0 4px;
+  }
+
+  /* Sections */
+  .section{margin:22px 20px 0;}
+  .section-title{
+    display:flex; align-items:center; gap:10px;
+    font-size:11.5px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--slate); font-weight:600; margin-bottom:6px;
+  }
+  .section-title::after{content:''; flex:1; height:1px; background:var(--line);}
+
+  .item-row{
+    display:flex; align-items:center; gap:10px;
+    padding:11px 2px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+  }
+  .item-row:active{background:var(--paper-2);}
+  .item-name{
+    flex:1; min-width:0;
+    font-size:14.5px; font-weight:500; color:var(--ink);
+    display:flex; flex-direction:column;
+  }
+  .item-name .tag{
+    font-size:10px; color:var(--gold); text-transform:uppercase; letter-spacing:.06em; margin-top:1px; font-weight:600;
+  }
+  .item-vals{display:flex; gap:14px; flex-shrink:0;}
+  .val-box{
+    min-width:64px; text-align:right;
+  }
+  .val-box .amt{
+    font-family:'Fraunces',serif; font-size:15px; font-weight:600; color:var(--ink);
+  }
+  .val-box.budget .amt{color:var(--slate); font-weight:500;}
+  .val-box.actual .amt.over{color:var(--rust);}
+  .val-box.actual .amt.under{color:var(--green);}
+  .val-box.computed .amt{color:var(--slate-soft); font-style:italic;}
+  .item-row .chev{color:var(--slate-soft); font-size:13px;}
+
+  /* Add item / manage row */
+  .action-row{
+    display:flex; gap:10px; margin:18px 20px 0;
+  }
+  .ghost-btn{
+    flex:1;
+    background:transparent;
+    border:1.5px dashed var(--slate-soft);
+    color:var(--slate);
+    border-radius:10px;
+    padding:11px;
+    font-family:'Inter',sans-serif; font-size:13px; font-weight:600;
+    cursor:pointer;
+    text-align:center;
+  }
+  .ghost-btn:active{background:var(--paper-2);}
+  .share-btn{border-style:solid; border-color:var(--gold); color:#8A6316; font-weight:700;}
+  .qr-wrap{display:flex; justify-content:center; padding:14px; background:#fff; border-radius:12px; border:1px solid var(--line); margin:4px 0 14px;}
+  .link-box{display:flex; gap:8px; align-items:center;}
+  .link-box input{flex:1;}
+
+  .install-card{
+    margin:26px 20px 0;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px 16px;
+    font-size:12.5px; color:var(--slate); line-height:1.5;
+  }
+  .install-card b{color:var(--ink);}
+
+  /* Modal */
+  .overlay{
+    position:fixed; inset:0; background:rgba(20,26,28,.55);
+    display:flex; align-items:flex-end; justify-content:center;
+    z-index:100; opacity:0; pointer-events:none; transition:opacity .18s;
+  }
+  .overlay.open{opacity:1; pointer-events:auto;}
+  .sheet{
+    background:var(--paper); width:100%; max-width:480px;
+    border-radius:18px 18px 0 0;
+    max-height:88vh; overflow-y:auto;
+    padding:6px 20px 26px;
+    transform:translateY(16px); transition:transform .2s;
+  }
+  .overlay.open .sheet{transform:translateY(0);}
+  .sheet-handle{
+    width:36px;height:4px;background:var(--line);border-radius:3px;margin:10px auto 14px;
+  }
+  .sheet-title{
+    font-family:'Fraunces',serif; font-size:19px; font-weight:600; margin:0 0 4px;
+  }
+  .sheet-sub{font-size:12.5px; color:var(--slate); margin:0 0 16px; line-height:1.45;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--slate); margin-bottom:6px; font-weight:600;}
+  .field input, .field select{
+    width:100%; padding:11px 12px; border-radius:9px; border:1.5px solid var(--line);
+    font-size:15px; font-family:'Inter',sans-serif; background:#fff; color:var(--ink);
+  }
+  .field input:focus, .field select:focus{outline:none; border-color:var(--gold);}
+  .seg{display:flex; gap:8px;}
+  .seg button{
+    flex:1; padding:10px; border-radius:9px; border:1.5px solid var(--line);
+    background:#fff; font-size:13px; font-weight:600; color:var(--slate); cursor:pointer;
+  }
+  .seg button.active{border-color:var(--gold); background:#FBF1DD; color:#8A6316;}
+  .sheet-actions{display:flex; gap:10px; margin-top:18px;}
+  .btn{
+    flex:1; padding:13px; border-radius:10px; border:none;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:14px; cursor:pointer;
+  }
+  .btn.primary{background:var(--ink); color:var(--paper);}
+  .btn.primary:active{background:var(--ink-2);}
+  .btn.danger{background:#FBEAE4; color:var(--rust);}
+  .btn.subtle{background:var(--paper-2); color:var(--slate);}
+  .hint{font-size:11.5px; color:var(--slate-soft); margin-top:6px; line-height:1.4;}
+
+  /* entries list in itemized modal */
+  .entry-row{
+    display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line);
+  }
+  .entry-date{width:64px; flex-shrink:0; font-size:12px; color:var(--slate); font-weight:600;}
+  .entry-note{flex:1; font-size:13.5px; color:var(--ink); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .entry-amt{font-family:'Fraunces',serif; font-weight:600; font-size:14.5px;}
+  .entry-del{color:var(--slate-soft); font-size:16px; padding:4px 6px; cursor:pointer;}
+  .entries-empty{padding:18px 0; text-align:center; color:var(--slate-soft); font-size:13px;}
+  .toggle-scope{display:flex; gap:8px; margin-bottom:12px;}
+  .toggle-scope button{
+    flex:1; padding:8px; border-radius:8px; border:1px solid var(--line); background:#fff;
+    font-size:12px; font-weight:600; color:var(--slate); cursor:pointer;
+  }
+  .toggle-scope button.active{background:var(--ink); color:var(--paper); border-color:var(--ink);}
+  .progress-track{height:7px; background:var(--line); border-radius:4px; overflow:hidden; margin:4px 0 14px;}
+  .progress-fill{height:100%; background:var(--gold); border-radius:4px;}
+  .progress-fill.over{background:var(--rust);}
+  .manage-item-row{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line);}
+  .manage-item-row.deleted .mname{text-decoration:line-through; color:var(--slate-soft);}
+  .mname{flex:1; font-size:13.5px; font-weight:500;}
+  .mtag{font-size:10px; color:var(--slate-soft); text-transform:uppercase;}
+  .small-btn{font-size:12px; font-weight:600; padding:6px 10px; border-radius:7px; border:1px solid var(--line); background:#fff; color:var(--slate); cursor:pointer;}
+  .small-btn.danger{color:var(--rust); border-color:#F0C9BC;}
+
+  ::selection{background:var(--gold-soft);}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ---------------------------------------------------------------
+   HOLTZHAUSEN BUDGET AUSTRALIA
+   Fortnightly household budget — single-file app with persistent
+   storage. Budget amounts are versioned by fortnight so an edit
+   applies from that fortnight forward only, never to earlier ones.
+--------------------------------------------------------------- */
+
+const APP_START = '2026-07-15'; // first fortnight begins here
+const STORE = { items: null, entries: null, actuals: null };
+let ready = false;
+let currentIdx = 0;
+let manageDeletedVisible = false;
+
+/* ---------- shared sync (JSONBlob) ----------
+   Optional: two phones can share one budget by both holding the
+   same "sync code" (a JSONBlob ID). Data at that code is public —
+   anyone with the code can read or write it — and the free service
+   may drop blobs after long inactivity, so this is convenience
+   sync, not secure/private storage. */
+const SYNC_API = 'https://jsonblob.com/api/jsonBlob/';
+let syncId = null;
+let lastUpdatedAt = 0;
+let syncStatus = 'off'; // off | idle | syncing | synced | offline
+let syncTimer = null;
+
+/* ---------- date helpers (UTC, no timezone drift) ---------- */
+function parseISO(s){ const [y,m,d]=s.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)); }
+function toISO(d){ return d.toISOString().slice(0,10); }
+function addDays(iso,n){ const d=parseISO(iso); d.setUTCDate(d.getUTCDate()+n); return toISO(d); }
+function daysBetween(a,b){ return Math.round((parseISO(b)-parseISO(a))/86400000); }
+function fortnightStart(idx){ return addDays(APP_START, idx*14); }
+function fortnightEnd(idx){ return addDays(fortnightStart(idx), 13); }
+function fortnightIndexForDate(iso){ return Math.floor(daysBetween(APP_START, iso)/14); }
+function fmtRange(fs,fe){
+  const a=parseISO(fs), b=parseISO(fe);
+  const opts={day:'numeric', month:'short'};
+  return `${a.toLocaleDateString('en-AU',opts)} – ${b.toLocaleDateString('en-AU',opts)}, ${b.getUTCFullYear()}`;
+}
+function fmtShort(iso){
+  const d=parseISO(iso);
+  return d.toLocaleDateString('en-AU',{day:'numeric',month:'short'});
+}
+const money = new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD',minimumFractionDigits:2});
+function fmt(n){ return money.format(n||0); }
+function todayISO(){ return toISO(new Date()); }
+function uid(p){ return p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+/* ---------- default seed data (from the user's spreadsheet) ---------- */
+function defaultItems(){
+  const f = APP_START;
+  const mk = (name,type,mode,amount,extra)=>Object.assign({
+    id: uid('itm'), name, type, mode,
+    computeType: null,
+    order: 0,
+    createdFrom: f,
+    deletedFrom: null,
+    budgetVersions: amount==null?[]:[{from:f, amount}]
+  }, extra||{});
+  const items = [
+    mk('JD Salary 1','income','simple',1469.90),
+    mk('JD Salary 2','income','simple',2606.10),
+    mk('Tithes (10% of total income)','expense','computed',null,{computeType:'tithes'}),
+    mk('Mortgage','expense','simple',1000),
+    mk('Rates, Taxes & Insurance','expense','simple',250),
+    mk('Power + Fibre + Fuel + Phone','expense','simple',270),
+    mk('Holiday Saving','expense','simple',100),
+    mk('George & Lydia Expenses','expense','simple',50),
+    mk('Clothes','expense','simple',100),
+    mk('Outings','expense','itemized',100),
+    mk('Emergency Fund','expense','simple',100),
+    mk('New Car Saving','expense','simple',100),
+    mk('Medical Expenses','expense','simple',100),
+    mk('Car Maintenance Saving','expense','simple',100),
+    mk('Fitness Passport','expense','simple',64.80),
+    mk('Nursing Union','expense','simple',31.70),
+    mk('Salary Buffer (1% of total income)','expense','computed',null,{computeType:'buffer'}),
+    mk('Other','expense','itemized',100),
+    mk('Food','expense','itemized',500),
+  ];
+  items.forEach((it,i)=>it.order=i);
+  return items;
+}
+
+/* ---------- storage load/save ----------
+   Uses this browser's own local storage, so everything you enter
+   stays on THIS phone/browser only. It does not sync to any other
+   device — a copy opened elsewhere starts with its own separate data. */
+const LS_PREFIX = 'hbBudget:';
+function lsGet(key){
+  try{ const v = localStorage.getItem(LS_PREFIX+key); return v ? JSON.parse(v) : null; }
+  catch(e){ return null; }
+}
+function lsSet(key, value){
+  try{ localStorage.setItem(LS_PREFIX+key, JSON.stringify(value)); return true; }
+  catch(e){ return false; }
+}
+async function loadAll(){
+  STORE.items = lsGet('items') || defaultItems();
+  STORE.entries = lsGet('entries') || [];
+  STORE.actuals = lsGet('actuals') || {};
+  syncId = localStorage.getItem(LS_PREFIX+'syncId') || null;
+  lastUpdatedAt = lsGet('updatedAt') || 0;
+  syncStatus = syncId ? 'idle' : 'off';
+  if(!STORE.items || !STORE.items.length){
+    STORE.items = defaultItems();
+    await saveItems();
+  }
+  ready = true;
+}
+function touch(){
+  lastUpdatedAt = Date.now();
+  lsSet('updatedAt', lastUpdatedAt);
+  if(syncId) pushRemote();
+}
+async function saveItems(){ lsSet('items', STORE.items); touch(); }
+async function saveEntries(){ lsSet('entries', STORE.entries); touch(); }
+async function saveActuals(){ lsSet('actuals', STORE.actuals); touch(); }
+
+/* ---------- sync network calls ---------- */
+async function pushRemote(){
+  if(!syncId) return;
+  syncStatus='syncing'; updateSyncPill();
+  try{
+    const body = JSON.stringify({items:STORE.items, entries:STORE.entries, actuals:STORE.actuals, updatedAt:lastUpdatedAt});
+    const res = await fetch(SYNC_API+syncId, {method:'PUT', headers:{'Content-Type':'application/json','Accept':'application/json'}, body});
+    if(!res.ok) throw new Error('push failed');
+    syncStatus='synced';
+  }catch(e){ syncStatus='offline'; }
+  updateSyncPill();
+}
+async function pullRemote(silent){
+  if(!syncId) return;
+  if(!silent){ syncStatus='syncing'; updateSyncPill(); }
+  try{
+    const res = await fetch(SYNC_API+syncId, {headers:{'Accept':'application/json'}});
+    if(!res.ok) throw new Error('pull failed');
+    const data = await res.json();
+    if(data && data.updatedAt && data.updatedAt > lastUpdatedAt){
+      STORE.items = data.items || STORE.items;
+      STORE.entries = data.entries || STORE.entries;
+      STORE.actuals = data.actuals || STORE.actuals;
+      lastUpdatedAt = data.updatedAt;
+      lsSet('items', STORE.items); lsSet('entries', STORE.entries);
+      lsSet('actuals', STORE.actuals); lsSet('updatedAt', lastUpdatedAt);
+      render();
+    }
+    syncStatus='synced';
+  }catch(e){ syncStatus='offline'; }
+  updateSyncPill();
+}
+async function startSharedBudget(){
+  syncStatus='syncing'; 
+  const body = JSON.stringify({items:STORE.items, entries:STORE.entries, actuals:STORE.actuals, updatedAt:Date.now()});
+  const res = await fetch(SYNC_API, {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body});
+  const loc = res.headers.get('Location') || '';
+  const id = loc.split('/').filter(Boolean).pop();
+  if(!id) throw new Error('could not create shared budget');
+  syncId = id;
+  localStorage.setItem(LS_PREFIX+'syncId', id);
+  lastUpdatedAt = Date.now(); lsSet('updatedAt', lastUpdatedAt);
+  syncStatus='synced';
+  startSyncLoop();
+  return id;
+}
+async function joinSharedBudget(id){
+  const res = await fetch(SYNC_API+id, {headers:{'Accept':'application/json'}});
+  if(!res.ok) throw new Error('code not found');
+  const data = await res.json();
+  STORE.items = data.items || STORE.items;
+  STORE.entries = data.entries || STORE.entries;
+  STORE.actuals = data.actuals || STORE.actuals;
+  lastUpdatedAt = data.updatedAt || Date.now();
+  lsSet('items', STORE.items); lsSet('entries', STORE.entries);
+  lsSet('actuals', STORE.actuals); lsSet('updatedAt', lastUpdatedAt);
+  syncId = id;
+  localStorage.setItem(LS_PREFIX+'syncId', id);
+  syncStatus='synced';
+  startSyncLoop();
+}
+function stopSharedBudget(){
+  syncId = null;
+  localStorage.removeItem(LS_PREFIX+'syncId');
+  syncStatus='off';
+  if(syncTimer){ clearInterval(syncTimer); syncTimer=null; }
+}
+function startSyncLoop(){
+  if(syncTimer) clearInterval(syncTimer);
+  syncTimer = setInterval(()=>pullRemote(true), 8000);
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && syncId) pullRemote(true); });
+}
+function updateSyncPill(){
+  const pill = document.getElementById('sync-pill');
+  if(!pill) return;
+  const map = {
+    off: ['Not shared','#8AA'],
+    idle: ['Shared budget','#8AA'],
+    syncing: ['Syncing…','#E4C77C'],
+    synced: ['Synced','#7FBE9C'],
+    offline: ['Offline — will retry','#E1897A']
+  };
+  const [txt,color] = map[syncStatus]||map.off;
+  pill.textContent = txt;
+  pill.style.color = color;
+}
+
+/* ---------- budget lookup (versioned, future-only edits) ---------- */
+function budgetAt(item, fs){
+  if(item.mode==='computed') return null;
+  const versions = item.budgetVersions||[];
+  let val = 0;
+  for(const v of versions){ if(v.from<=fs) val = v.amount; else break; }
+  return val;
+}
+function setBudgetFrom(item, fs, amount){
+  const versions = item.budgetVersions||(item.budgetVersions=[]);
+  const existing = versions.find(v=>v.from===fs);
+  if(existing) existing.amount = amount;
+  else versions.push({from:fs, amount});
+  versions.sort((a,b)=> a.from<b.from?-1:a.from>b.from?1:0);
+}
+function itemExistsAt(item, fs){
+  if(item.createdFrom && fs<item.createdFrom) return false;
+  if(item.deletedFrom && fs>=item.deletedFrom) return false;
+  return true;
+}
+function entriesInRange(itemId, fs, fe){
+  return STORE.entries.filter(e=>e.itemId===itemId && e.date>=fs && e.date<=fe);
+}
+function actualSimple(item, fs){
+  const key = item.id+'|'+fs;
+  if(Object.prototype.hasOwnProperty.call(STORE.actuals,key)) return STORE.actuals[key];
+  return 0; // actuals always start at $0 until you record what really happened
+}
+
+/* ---------- compute a full fortnight snapshot ---------- */
+function computeFortnight(idx){
+  const fs = fortnightStart(idx), fe = fortnightEnd(idx);
+  const visible = STORE.items.filter(it=>itemExistsAt(it,fs)).sort((a,b)=>a.order-b.order);
+  const income = visible.filter(it=>it.type==='income');
+  const expense = visible.filter(it=>it.type==='expense');
+
+  const rows = {};
+  let totalIncomeB=0, totalIncomeA=0;
+  income.forEach(it=>{
+    const b = budgetAt(it,fs), a = actualSimple(it,fs);
+    rows[it.id] = {budget:b, actual:a};
+    totalIncomeB += b; totalIncomeA += a;
+  });
+
+  let totalExpB=0, totalExpA=0;
+  expense.forEach(it=>{
+    let b,a;
+    if(it.mode==='computed'){
+      const pct = it.computeType==='tithes' ? 0.10 : 0.01;
+      b = totalIncomeB*pct;
+      const key = it.id+'|'+fs;
+      a = Object.prototype.hasOwnProperty.call(STORE.actuals,key) ? STORE.actuals[key] : 0;
+    } else if(it.mode==='itemized'){
+      b = budgetAt(it,fs);
+      a = entriesInRange(it.id,fs,fe).reduce((s,e)=>s+e.amount,0);
+    } else {
+      b = budgetAt(it,fs); a = actualSimple(it,fs);
+    }
+    rows[it.id] = {budget:b, actual:a};
+    totalExpB += b; totalExpA += a;
+  });
+
+  return {
+    idx, fs, fe, income, expense, rows,
+    totalIncomeB, totalIncomeA, totalExpB, totalExpA,
+    balanceB: totalIncomeB-totalExpB, balanceA: totalIncomeA-totalExpA
+  };
+}
+
+/* ---------- rendering ---------- */
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  if(!ready){ app.appendChild(el('div','',`<div style="padding:60px 20px;text-align:center;color:#B9C4C8;font-family:Inter">Opening the ledger…</div>`)); return; }
+
+  const F = computeFortnight(currentIdx);
+  const isCurrentPeriod = fortnightIndexForDate(todayISO())===currentIdx;
+
+  /* topbar */
+  const top = el('div','topbar');
+  top.appendChild(el('div','brand','<div class="brand-badge">$</div><div class="brand-title">Holtzhausen Budget</div>'));
+  const subRow = el('div','brand-sub','');
+  subRow.style.display='flex'; subRow.style.justifyContent='space-between'; subRow.style.alignItems='center';
+  subRow.appendChild(el('span','','Australia · Fortnightly'));
+  const pill = el('span','',''); pill.id='sync-pill'; pill.style.cursor='pointer'; pill.style.fontWeight='600';
+  pill.onclick = ()=>openSync();
+  subRow.appendChild(pill);
+  top.appendChild(subRow);
+
+  const nav = el('div','fortnight-nav');
+  const prevBtn = el('div','fn-btn','&#8249;');
+  prevBtn.onclick = ()=>{ currentIdx--; render(); };
+  if(currentIdx<=0) prevBtn.setAttribute('disabled','');
+  const label = el('div','fn-label', `<div class="fn-range">${fmtRange(F.fs,F.fe)}</div><div class="fn-today">${isCurrentPeriod?'Current fortnight':'Fortnight '+(currentIdx+1)}</div>`);
+  const nextBtn = el('div','fn-btn','&#8250;');
+  nextBtn.onclick = ()=>{ currentIdx++; render(); };
+  nav.append(prevBtn,label,nextBtn);
+  top.appendChild(nav);
+  app.appendChild(top);
+  updateSyncPill();
+
+  /* summary card */
+  const summary = el('div','summary');
+  summary.appendChild(el('div','col-heads','<span>Budget</span><span>Actual</span>'));
+  summary.appendChild(rowSummary('Total income', F.totalIncomeB, F.totalIncomeA));
+  summary.appendChild(rowSummary('Total expenses', F.totalExpB, F.totalExpA));
+  const balWrap = el('div','summary-balance');
+  balWrap.appendChild(el('div','summary-balance-label','Balance (actual)'));
+  const balVal = el('div','summary-balance-val '+(F.balanceA>=0?'pos':'neg'), fmt(F.balanceA));
+  balWrap.appendChild(balVal);
+  summary.appendChild(balWrap);
+  app.appendChild(summary);
+
+  /* income section */
+  app.appendChild(sectionTitle('Income'));
+  const incWrap = el('div','section-list');
+  F.income.forEach(it=> incWrap.appendChild(itemRow(it, F)));
+  app.appendChild(wrapSection(incWrap));
+
+  /* expense section */
+  app.appendChild(sectionTitle('Expenses'));
+  const expWrap = el('div','section-list');
+  F.expense.forEach(it=> expWrap.appendChild(itemRow(it, F)));
+  app.appendChild(wrapSection(expWrap));
+
+  /* actions */
+  const actions = el('div','action-row');
+  const addBtn = el('button','ghost-btn','+ Add budget item');
+  addBtn.onclick = ()=>openAddItem(F);
+  const manageBtn = el('button','ghost-btn','Manage items');
+  manageBtn.onclick = ()=>openManage(F);
+  actions.append(addBtn, manageBtn);
+  app.appendChild(actions);
+
+  const actions2 = el('div','action-row');
+  actions2.style.marginTop='10px';
+  const syncBtn = el('button','ghost-btn share-btn', syncId ? '📤 Share with partner  ·  synced' : '📤 Share with partner');
+  syncBtn.onclick = ()=>openSync();
+  actions2.appendChild(syncBtn);
+  app.appendChild(actions2);
+
+  /* install hint */
+  const install = el('div','install-card',
+    `<b>Add an icon to your home screen</b><br>Open this app's web address in Chrome, tap the ⋮ menu, then choose <b>Add to Home screen</b> (or "Install app"). It'll open full-screen like a real app, and everything you enter stays saved on this phone.`);
+  app.appendChild(install);
+
+  renderModalHost();
+}
+
+function rowSummary(label, b, a){
+  const row = el('div','summary-row');
+  row.appendChild(el('div','summary-label', label));
+  row.appendChild(el('div','summary-vals', `<span class="b">${fmt(b)}</span><span class="a">${fmt(a)}</span>`));
+  return row;
+}
+function sectionTitle(t){ return el('div','section-title', t); }
+function wrapSection(inner){
+  const s = el('div','section');
+  s.appendChild(inner);
+  return s;
+}
+
+function itemRow(it, F){
+  const row = el('div','item-row');
+  const {budget, actual} = F.rows[it.id];
+  const nameWrap = el('div','item-name');
+  nameWrap.innerHTML = it.name + (it.mode==='itemized' ? `<span class="tag">Logged by date</span>` : (it.mode==='computed' ? `<span class="tag">Budget auto-calculated</span>` : ''));
+  const vals = el('div','item-vals');
+
+  const bBox = el('div','val-box budget', `<div class="amt">${fmt(budget)}</div>`);
+  const aCls = it.type==='expense' ? (actual>budget?'over':(actual<budget?'under':'')) : '';
+  const aBox = el('div','val-box actual '+(it.mode==='computed'?'computed':''), `<div class="amt ${aCls}">${fmt(actual)}</div>`);
+
+  vals.append(bBox, aBox);
+  row.append(nameWrap, vals);
+
+  row.appendChild(el('div','chev','›'));
+  row.onclick = ()=>{
+    if(it.mode==='itemized') openItemizedModal(it, F);
+    else if(it.mode==='computed') openComputedEdit(it, F);
+    else openSimpleEdit(it, F);
+  };
+  return row;
+}
+
+/* ---------- modal host ---------- */
+function renderModalHost(){
+  let host = document.getElementById('modal-host');
+  if(!host){
+    host = el('div',''); host.id='modal-host';
+    document.getElementById('app').appendChild(host);
+  }
+}
+function showSheet(contentBuilder){
+  const host = document.getElementById('modal-host');
+  const overlay = el('div','overlay');
+  const sheet = el('div','sheet');
+  sheet.appendChild(el('div','sheet-handle'));
+  contentBuilder(sheet, close);
+  overlay.appendChild(sheet);
+  overlay.onclick = (e)=>{ if(e.target===overlay) close(); };
+  host.appendChild(overlay);
+  requestAnimationFrame(()=>overlay.classList.add('open'));
+  function close(){
+    overlay.classList.remove('open');
+    setTimeout(()=>overlay.remove(), 200);
+  }
+  return close;
+}
+
+/* ---------- computed item edit (Tithes / Salary Buffer — actual only) ---------- */
+function openComputedEdit(it, F){
+  const fs = F.fs;
+  const {budget, actual} = F.rows[it.id];
+  const pctLabel = it.computeType==='tithes' ? '10%' : '1%';
+  showSheet((sheet, close)=>{
+    sheet.appendChild(el('div','sheet-title', it.name));
+    sheet.appendChild(el('div','sheet-sub', `The budgeted amount is always ${pctLabel} of total income and updates on its own — ${fmt(budget)} for this fortnight. You can set what was actually paid.`));
+
+    const fActual = el('div','field','<label>Actual amount</label>');
+    const iActual = document.createElement('input');
+    iActual.type='number'; iActual.step='0.01'; iActual.value=actual.toFixed(2);
+    fActual.appendChild(iActual);
+    fActual.appendChild(el('div','hint','This applies only to this fortnight.'));
+    sheet.appendChild(fActual);
+
+    const actions = el('div','sheet-actions');
+    const cancel = el('button','btn subtle','Cancel'); cancel.onclick=close;
+    const save = el('button','btn primary','Save'); save.onclick = async ()=>{
+      STORE.actuals[it.id+'|'+fs] = parseFloat(iActual.value)||0;
+      await saveActuals();
+      close(); render();
+    };
+    actions.append(cancel, save);
+    sheet.appendChild(actions);
+  });
+}
+
+/* ---------- simple item edit (budget + actual) ---------- */
+function openSimpleEdit(it, F){
+  const fs = F.fs;
+  const curBudget = budgetAt(it, fs);
+  const curActual = actualSimple(it, fs);
+  showSheet((sheet, close)=>{
+    sheet.appendChild(el('div','sheet-title', it.name));
+    sheet.appendChild(el('div','sheet-sub', `Editing figures for ${fmtRange(F.fs,F.fe)}.`));
+
+    const fBudget = el('div','field','<label>Budgeted amount</label>');
+    const iBudget = document.createElement('input');
+    iBudget.type='number'; iBudget.step='0.01'; iBudget.value=curBudget.toFixed(2);
+    fBudget.appendChild(iBudget);
+    fBudget.appendChild(el('div','hint','Changing this updates every fortnight from this one onward. Earlier fortnights keep their original figure.'));
+    sheet.appendChild(fBudget);
+
+    const fActual = el('div','field','<label>Actual amount</label>');
+    const iActual = document.createElement('input');
+    iActual.type='number'; iActual.step='0.01'; iActual.value=curActual.toFixed(2);
+    fActual.appendChild(iActual);
+    fActual.appendChild(el('div','hint','This applies only to this fortnight.'));
+    sheet.appendChild(fActual);
+
+    const actions = el('div','sheet-actions');
+    const cancel = el('button','btn subtle','Cancel'); cancel.onclick=close;
+    const save = el('button','btn primary','Save'); save.onclick = async ()=>{
+      const nb = parseFloat(iBudget.value)||0;
+      const na = parseFloat(iActual.value)||0;
+      setBudgetFrom(it, fs, nb);
+      STORE.actuals[it.id+'|'+fs] = na;
+      await Promise.all([saveItems(), saveActuals()]);
+      close(); render();
+    };
+    actions.append(cancel, save);
+    sheet.appendChild(actions);
+  });
+}
+
+/* ---------- itemized modal (Food / Outings / Other / any dated item) ---------- */
+function openItemizedModal(it, F){
+  let scope = 'this'; // 'this' | 'all'
+  const fs = F.fs, fe = F.fe;
+  showSheet((sheet, close)=>{
+    function draw(){
+      sheet.innerHTML='';
+      sheet.appendChild(el('div','sheet-handle'));
+      sheet.appendChild(el('div','sheet-title', it.name));
+      const budget = budgetAt(it, fs);
+      const spentThis = entriesInRange(it.id, fs, fe).reduce((s,e)=>s+e.amount,0);
+      sheet.appendChild(el('div','sheet-sub', `Budgeted ${fmt(budget)} for this fortnight · logged ${fmt(spentThis)} so far.`));
+
+      const pct = budget>0 ? Math.min(100, (spentThis/budget)*100) : (spentThis>0?100:0);
+      const track = el('div','progress-track');
+      track.appendChild(el('div','progress-fill'+(spentThis>budget?' over':''), '')).style.width=pct+'%';
+      sheet.appendChild(track);
+
+      // budget edit
+      const fBudget = el('div','field','<label>Budgeted amount</label>');
+      const iBudget = document.createElement('input');
+      iBudget.type='number'; iBudget.step='0.01'; iBudget.value=budget.toFixed(2);
+      iBudget.onchange = async ()=>{
+        setBudgetFrom(it, fs, parseFloat(iBudget.value)||0);
+        await saveItems(); draw();
+      };
+      fBudget.appendChild(iBudget);
+      fBudget.appendChild(el('div','hint','Applies from this fortnight forward, not to earlier ones.'));
+      sheet.appendChild(fBudget);
+
+      // add entry
+      const addWrap = el('div','field','<label>Log a cost</label>');
+      const row = el('div','', '');
+      row.style.display='flex'; row.style.gap='8px';
+      const iDate = document.createElement('input'); iDate.type='date';
+      iDate.value = (todayISO()>=fs && todayISO()<=fe) ? todayISO() : fs;
+      iDate.style.flex='1';
+      const iAmt = document.createElement('input'); iAmt.type='number'; iAmt.step='0.01'; iAmt.placeholder='Amount'; iAmt.style.flex='1';
+      row.append(iDate, iAmt);
+      addWrap.appendChild(row);
+      const iNote = document.createElement('input'); iNote.type='text'; iNote.placeholder='Note (optional — e.g. Woolworths)';
+      iNote.style.marginTop='8px';
+      addWrap.appendChild(iNote);
+      const addBtn = el('button','btn primary','Add entry');
+      addBtn.style.marginTop='10px';
+      addBtn.onclick = async ()=>{
+        const amt = parseFloat(iAmt.value);
+        if(!amt || !iDate.value) return;
+        STORE.entries.push({id:uid('en'), itemId:it.id, date:iDate.value, amount:amt, note:iNote.value.trim()});
+        await saveEntries();
+        iAmt.value=''; iNote.value='';
+        draw();
+      };
+      addWrap.appendChild(addBtn);
+      sheet.appendChild(addWrap);
+
+      // entries list with scope toggle
+      const scopeRow = el('div','toggle-scope');
+      const bThis = el('button', scope==='this'?'active':'', 'This fortnight');
+      const bAll = el('button', scope==='all'?'active':'', 'All dates');
+      bThis.onclick=()=>{scope='this'; draw();};
+      bAll.onclick=()=>{scope='all'; draw();};
+      scopeRow.append(bThis, bAll);
+      sheet.appendChild(scopeRow);
+
+      const list = scope==='this'
+        ? entriesInRange(it.id, fs, fe)
+        : STORE.entries.filter(e=>e.itemId===it.id);
+      list.sort((a,b)=> a.date<b.date?1:-1);
+
+      if(!list.length){
+        sheet.appendChild(el('div','entries-empty','No entries logged yet.'));
+      } else {
+        list.forEach(e=>{
+          const er = el('div','entry-row');
+          er.appendChild(el('div','entry-date', fmtShort(e.date)));
+          er.appendChild(el('div','entry-note', e.note||'—'));
+          er.appendChild(el('div','entry-amt', fmt(e.amount)));
+          const del = el('div','entry-del','✕');
+          del.onclick = async ()=>{
+            STORE.entries = STORE.entries.filter(x=>x.id!==e.id);
+            await saveEntries(); draw();
+          };
+          er.appendChild(del);
+          sheet.appendChild(er);
+        });
+      }
+
+      const actions = el('div','sheet-actions');
+      const doneBtn = el('button','btn subtle','Close'); doneBtn.onclick=()=>{ close(); render(); };
+      actions.appendChild(doneBtn);
+      sheet.appendChild(actions);
+    }
+    draw();
+  });
+}
+
+/* ---------- add item ---------- */
+function openAddItem(F){
+  let type='expense', mode='simple';
+  showSheet((sheet, close)=>{
+    sheet.appendChild(el('div','sheet-title','Add a budget item'));
+    sheet.appendChild(el('div','sheet-sub', `It will appear from ${fmtRange(F.fs,F.fe)} onward — earlier fortnights are unaffected.`));
+
+    const fName = el('div','field','<label>Name</label>');
+    const iName = document.createElement('input'); iName.type='text'; iName.placeholder='e.g. Pet Insurance';
+    fName.appendChild(iName);
+    sheet.appendChild(fName);
+
+    const fType = el('div','field','<label>Type</label>');
+    const segType = el('div','seg');
+    const bInc = el('button','','Income'); const bExp = el('button','active','Expense');
+    bInc.onclick=()=>{type='income'; bInc.classList.add('active'); bExp.classList.remove('active');};
+    bExp.onclick=()=>{type='expense'; bExp.classList.add('active'); bInc.classList.remove('active');};
+    segType.append(bInc,bExp); fType.appendChild(segType); sheet.appendChild(fType);
+
+    const fMode = el('div','field','<label>Tracking</label>');
+    const segMode = el('div','seg');
+    const bSimple = el('button','active','Simple amount'); const bItem = el('button','','Logged by date');
+    bSimple.onclick=()=>{mode='simple'; bSimple.classList.add('active'); bItem.classList.remove('active');};
+    bItem.onclick=()=>{mode='itemized'; bItem.classList.add('active'); bSimple.classList.remove('active');};
+    segMode.append(bSimple,bItem); fMode.appendChild(segMode);
+    fMode.appendChild(el('div','hint','“Logged by date” is for things like Food, Outings or Other — costs you add up as they happen, each with its own date.'));
+    sheet.appendChild(fMode);
+
+    const fAmt = el('div','field','<label>Starting budgeted amount</label>');
+    const iAmt = document.createElement('input'); iAmt.type='number'; iAmt.step='0.01'; iAmt.value='0.00';
+    fAmt.appendChild(iAmt);
+    sheet.appendChild(fAmt);
+
+    const actions = el('div','sheet-actions');
+    const cancel = el('button','btn subtle','Cancel'); cancel.onclick=close;
+    const save = el('button','btn primary','Add item'); save.onclick = async ()=>{
+      const name = iName.value.trim();
+      if(!name) return;
+      const maxOrder = Math.max(0, ...STORE.items.map(x=>x.order||0));
+      STORE.items.push({
+        id: uid('itm'), name, type, mode, computeType:null,
+        order: maxOrder+1, createdFrom: F.fs, deletedFrom: null,
+        budgetVersions: [{from:F.fs, amount: parseFloat(iAmt.value)||0}]
+      });
+      await saveItems();
+      close(); render();
+    };
+    actions.append(cancel, save);
+    sheet.appendChild(actions);
+  });
+}
+
+/* ---------- manage items (remove / restore) ---------- */
+function openManage(F){
+  showSheet((sheet, close)=>{
+    function draw(){
+      sheet.innerHTML='';
+      sheet.appendChild(el('div','sheet-handle'));
+      sheet.appendChild(el('div','sheet-title','Manage budget items'));
+      sheet.appendChild(el('div','sheet-sub', `Removing an item takes it out of this fortnight and all future ones. Past fortnights keep it, so old records stay accurate.`));
+
+      const list = [...STORE.items].sort((a,b)=>a.order-b.order);
+      list.forEach(it=>{
+        const isDeleted = it.deletedFrom && it.deletedFrom<=F.fs;
+        if(isDeleted && !manageDeletedVisible) return;
+        const row = el('div','manage-item-row'+(isDeleted?' deleted':''));
+        row.appendChild(el('div','mname', it.name+` <span class="mtag">${it.type}${it.mode==='itemized'?' · dated':''}${it.mode==='computed'?' · auto':''}</span>`));
+        if(it.mode!=='computed'){
+          const btn = el('button','small-btn'+(isDeleted?'':' danger'), isDeleted?'Restore':'Remove');
+          btn.onclick = async ()=>{
+            if(isDeleted){ it.deletedFrom = null; }
+            else { it.deletedFrom = F.fs; }
+            await saveItems(); draw();
+          };
+          row.appendChild(btn);
+        }
+        sheet.appendChild(row);
+      });
+
+      const toggle = el('button','ghost-btn', manageDeletedVisible?'Hide removed items':'Show removed items');
+      toggle.style.marginTop='14px';
+      toggle.onclick = ()=>{ manageDeletedVisible=!manageDeletedVisible; draw(); };
+      sheet.appendChild(toggle);
+
+      const actions = el('div','sheet-actions');
+      const doneBtn = el('button','btn primary','Done'); doneBtn.onclick=()=>{close(); render();};
+      actions.appendChild(doneBtn);
+      sheet.appendChild(actions);
+    }
+    draw();
+  });
+}
+
+/* ---------- sync setup sheet (QR-first) ---------- */
+function shareUrlFor(id){
+  const base = location.origin + location.pathname;
+  return base + '?sync=' + encodeURIComponent(id);
+}
+function openSync(){
+  showSheet((sheet, close)=>{
+    async function draw(){
+      sheet.innerHTML='';
+      sheet.appendChild(el('div','sheet-handle'));
+      sheet.appendChild(el('div','sheet-title','Share with your partner'));
+
+      if(!syncId){
+        sheet.appendChild(el('div','sheet-sub','Tap below, then have your partner scan the code that appears with their phone\'s camera. Their phone opens straight into this same budget — no typing, no files. Anyone who scans it can see and edit this budget, so only share it with your partner.'));
+        const goBtn = el('button','btn primary','Get sharing code');
+        goBtn.onclick = async ()=>{
+          goBtn.textContent='Setting up…'; goBtn.disabled=true;
+          try{ await startSharedBudget(); draw(); }
+          catch(e){
+            goBtn.textContent='Get sharing code'; goBtn.disabled=false;
+            sheet.appendChild(el('div','hint','Could not reach the sync service — check your connection and try again.'));
+          }
+        };
+        sheet.appendChild(goBtn);
+
+        sheet.appendChild(el('div','sheet-sub','Already have a code from your partner instead?'));
+        const fCode = el('div','field','');
+        const iCode = document.createElement('input'); iCode.type='text'; iCode.placeholder='Paste their code here';
+        fCode.appendChild(iCode);
+        sheet.appendChild(fCode);
+        const joinBtn = el('button','btn subtle','Join their budget');
+        joinBtn.onclick = async ()=>{
+          const code = iCode.value.trim();
+          if(!code) return;
+          joinBtn.textContent='Joining…'; joinBtn.disabled=true;
+          try{ await joinSharedBudget(code); close(); currentIdx = Math.max(0, fortnightIndexForDate(todayISO())); render(); }
+          catch(e){
+            joinBtn.textContent='Join their budget'; joinBtn.disabled=false;
+            sheet.appendChild(el('div','hint','Couldn\'t find that code — double check it and try again.'));
+          }
+        };
+        sheet.appendChild(joinBtn);
+      } else {
+        const url = shareUrlFor(syncId);
+        sheet.appendChild(el('div','sheet-sub', `Status: ${syncStatus==='synced'?'synced':syncStatus==='offline'?'offline, will retry':'syncing…'}. Have your partner scan this with their phone camera, then tap the link that pops up and open it in Chrome:`));
+
+        const qrWrap = el('div','qr-wrap'); qrWrap.id='qr-target';
+        sheet.appendChild(qrWrap);
+        if(window.QRCode){
+          new QRCode(qrWrap, {text:url, width:180, height:180, colorDark:'#1C2B33', colorLight:'#ffffff'});
+        } else {
+          qrWrap.appendChild(el('div','hint','QR code library still loading — the link below works the same way.'));
+        }
+
+        const linkBox = el('div','link-box');
+        const linkInput = document.createElement('input'); linkInput.type='text'; linkInput.readOnly=true; linkInput.value=url; linkInput.style.fontSize='12px';
+        const copyLinkBtn = el('button','small-btn','Copy');
+        copyLinkBtn.onclick = async ()=>{
+          try{ await navigator.clipboard.writeText(url); copyLinkBtn.textContent='Copied!'; setTimeout(()=>copyLinkBtn.textContent='Copy',1500); }
+          catch(e){ linkInput.select(); }
+        };
+        linkBox.append(linkInput, copyLinkBtn);
+        sheet.appendChild(linkBox);
+        sheet.appendChild(el('div','hint','This same link re-opens the shared budget any time, on any phone — handy if you reinstall or add a third device.'));
+
+        const refreshBtn = el('button','btn subtle','Sync now');
+        refreshBtn.style.margin='14px 0';
+        refreshBtn.onclick = async ()=>{ await pullRemote(false); draw(); };
+        sheet.appendChild(refreshBtn);
+
+        const stopBtn = el('button','btn danger','Stop sharing');
+        stopBtn.onclick = ()=>{ stopSharedBudget(); draw(); };
+        sheet.appendChild(stopBtn);
+      }
+
+      const actions = el('div','sheet-actions');
+      const doneBtn = el('button','btn primary','Done'); doneBtn.onclick=()=>{ close(); render(); };
+      actions.appendChild(doneBtn);
+      sheet.appendChild(actions);
+    }
+    draw();
+  });
+}
+
+/* ---------- boot ---------- */
+(async function boot(){
+  currentIdx = Math.max(0, fortnightIndexForDate(todayISO()));
+  render();
+  await loadAll();
+
+  const paramSync = new URLSearchParams(location.search).get('sync');
+  if(paramSync && paramSync !== syncId){
+    try{ await joinSharedBudget(paramSync); }catch(e){ /* ignore — fall back to whatever's local */ }
+  }
+
+  render();
+  if(syncId){
+    startSyncLoop();
+    pullRemote(true);
+  }
+})();
+</script>
+</body>
+</html>
